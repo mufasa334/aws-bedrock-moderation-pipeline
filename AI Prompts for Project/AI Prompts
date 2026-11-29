@@ -2951,3 +2951,149 @@ TCXR AI and Data Engineering Take Home (Winter 2026) (2).pdf
 
 Pending	Use private repo jigsaw-toxic-comment-analysis-Winter-2026-Mufasa334, 3 stage branches, AI Prompts for Project/ folder, and exclude the PDF.
 
+
+
+my branch says 3 commits behind main
+
+That message is completely normal in Git—it just means main on GitHub received 3 newer commits (your PR merge, AI Prompts for Project upload, and docs/architecture.md edit) after your branch was created.
+
+If you are seeing that badge on your old jigsaw-llm-design branch on GitHub, you can ignore it because Stage 1 is already merged into main. To make sure your Stage 2 branch (jigsaw-llm-implementation) starts cleanly from the newest version of main, run these steps in your VS Code terminal:
+
+Pull the latest main commits from GitHub:
+
+PowerShell
+git fetch origin
+git checkout main
+git pull origin main
+Create or update your Stage 2 branch from the updated main:
+
+If you have NOT created jigsaw-llm-implementation yet:
+
+PowerShell
+git checkout -b jigsaw-llm-implementation
+If you ALREADY created jigsaw-llm-implementation locally:
+
+PowerShell
+git checkout jigsaw-llm-implementation
+git merge main
+Verify your branch status and untracked files:
+
+PowerShell
+git status
+Confirm the top line says On branch jigsaw-llm-implementation and that only src/, sql/, tests/, requirements.txt, and .env.example appear as untracked/modified (never .env, lambda_function.zip, data/, or the take-home PDF).
+
+Commit and push Stage 2:
+
+PowerShell
+git add src/ sql/ tests/ requirements.txt .env.example
+git commit -m "feat(pipeline): add producer, rolling-window worker, schema, analytics, and unit tests"
+git push -u origin jigsaw-llm-implementation
+Once pushed, open a Pull Request from jigsaw-llm-implementation into main on GitHub, assign all four collaborators as reviewers, and merge it.
+
+like this? iguess stage 1 is done so we can finalize stage 2 with the right steps and not making any stupid mistakes
+
+Yes—click Create new branch right now. The branch name (jigsaw-llm-implementation) and source (main) match the Stage 2 instructions.   
+image_f5449d.png
++ 2
+
+Follow these exact steps to push Stage 2 cleanly without any Git conflicts or accidental secret leaks:
+
+1. Sync Your Local Folder to the New Branch
+In your VS Code terminal, pull the new remote branch into your local project folder:
+
+PowerShell
+git fetch origin
+git checkout -B jigsaw-llm-implementation origin/jigsaw-llm-implementation
+git status
+Check git status before staging anything:
+
+Confirm .env, .venv/, lambda_function.zip, data/, and the take-home PDF do not appear in the file list (add them to .gitignore if any of them show up).
+
+Confirm .env.example contains only placeholder strings and no real AWS keys or database passwords.
+
+
+TCXR AI and Data Engineering Take Home (Winter 2026) (2).pdf
+2. Verify Your Offline Tests Pass First
+Run your unit test suite locally so you are only committing verified code:
+
+PowerShell
+.venv\bin\python -m unittest discover -s tests -v
+3. Push in Progressive, Descriptive Commits
+Wellfound noted that incremental commits showing progression are preferred over a single bulk upload, so split Stage 2 into four clean commits on jigsaw-llm-implementation:
+
+PowerShell
+git add .gitignore .env.example requirements.txt
+git commit -m "chore(config): add dependency manifest, gitignore rules, and secret-free env template"
+
+git add sql/schema.sql sql/analytics.sql
+git commit -m "feat(db): add normalized PostgreSQL schema and analytics queries"
+
+git add src/prompts.py src/producer.py
+git commit -m "feat(ingest): add Bedrock schema prompts and rate-limited CSV producer"
+
+git add src/worker.py tests/test_pipeline.py
+git commit -m "feat(worker): add rolling-window DynamoDB rate limiter, DLQ handler, and unit tests"
+
+git push -u origin jigsaw-llm-implementation
+4. Open & Merge the Stage 2 Pull Request
+On GitHub, click Compare & pull request to open a Pull Request from jigsaw-llm-implementation into main.
+
+Assign all four collaborators (Johannan@thecommonsxr.com, Cody@thecommonsxr.com, Ray@thecommonsxr.com, and vasupp.tcxr@gmail.com) as Reviewers.   
+TCXR AI and Data Engineering Take Home (Winter 2026) (2).pdf
+
+Click Merge pull request immediately without waiting for approval (per the Stage 2 instructions).   
+TCXR AI and Data Engineering Take Home (Winter 2026) (2).pdf
+
+5. Send a Quick Stage 1 & 2 Update on Wellfound
+Send a short message on Wellfound letting them know Stage 1 (jigsaw-llm-design) and Stage 2 (jigsaw-llm-implementation) are merged to main, and include the viewer invite details for your AWS account if you haven't already.   
+TCXR AI and Data Engineering Take Home (Winter 2026) (2).pdf
+
+Once Stage 2 is merged, the only remaining step before your final Stage 3 PR (jigsaw-llm-documentation) is running the 100-comment batch as soon as AWS Support approves your Bedrock ticket.
+
+Your local jigsaw-toxicity-pipeline folder has not been initialized as a Git repository yet (all your Stage 1 files were uploaded directly through GitHub's web interface), which is why Git reported not a git repository.   
+image_f54862.png
+
+Run these commands in your VS Code PowerShell terminal to link your local folder to tcxr-cloud-takehome-2026-fall and switch onto jigsaw-llm-implementation without overwriting your local files:
+
+1. Initialize Git & Connect to jigsaw-llm-implementation
+PowerShell
+git init -b main; git remote add origin https://github.com/mufasa334/tcxr-cloud-takehome-2026-fall.git; git fetch origin
+(If a GitHub sign-in window pops up, complete the browser login.)
+
+Next, align your local branch with origin/jigsaw-llm-implementation and pull down your Stage 1 files (README.md, docs/, and AI Prompts for Project/):
+
+PowerShell
+git reset --mixed origin/jigsaw-llm-implementation; git checkout -B jigsaw-llm-implementation; git branch --set-upstream-to=origin/jigsaw-llm-implementation; git checkout -- README.md docs/ "AI Prompts for Project/"
+2. Check .gitignore & git status
+Run git status to verify which files Git sees:
+
+PowerShell
+git status
+Make sure .env, .venv/, lambda_function.zip, data/, __pycache__/, and any .pdf files are not listed under untracked files. If lambda_function.zip or *.pdf appears, add those two lines to .gitignore and save before continuing.
+
+3. Commit & Push Stage 2 in Clean Increments
+Once git status shows only your code and config files (src/, sql/, tests/, requirements.txt, .env.example, .gitignore), commit and push them to jigsaw-llm-implementation:
+
+PowerShell
+git add .gitignore .env.example requirements.txt; git commit -m "chore(config): add dependency manifest, gitignore rules, and secret-free env template"
+PowerShell
+git add sql/schema.sql sql/analytics.sql; git commit -m "feat(db): add normalized PostgreSQL schema and analytics queries"
+PowerShell
+git add src/prompts.py src/producer.py; git commit -m "feat(ingest): add Bedrock schema prompts and rate-limited CSV producer"
+PowerShell
+git add src/worker.py tests/test_pipeline.py; git commit -m "feat(worker): add rolling-window DynamoDB rate limiter, DLQ handler, and unit tests"; git push
+After git push finishes, open a Pull Request from jigsaw-llm-implementation into main on GitHub, assign all four collaborators as reviewers, and merge it.
+
+Your git status output is completely clean—you are on jigsaw-llm-implementation tracking origin/jigsaw-llm-implementation, and .env, .venv/, lambda_function.zip, and __pycache__/ are all safely ignored.   
+image_f54955.png
+
+1. Commit & Push Your Stage 2 Code
+Run these three progressive commits in your VS Code PowerShell terminal to push your configuration, SQL schema/queries, and Python pipeline to jigsaw-llm-implementation:
+
+PowerShell
+git add .gitignore .env.example requirements.txt; git commit -m "chore(config): add gitignore rules, requirements, and secret-free env template"
+PowerShell
+git add sql/schema.sql sql/analytics.sql; git commit -m "feat(db): add normalized PostgreSQL schema and analytics queries"
+PowerShell
+git add src/prompts.py src/producer.py src/worker.py; git commit -m "feat(pipeline): add Bedrock schema prompts, rate-limited producer, and worker"; git push
+(Optional: If you also want to include tests/test_pipeline.py in Stage 2, create the tests/ folder and file, then run git add tests/test_pipeline.py; git commit -m "test(pipeline): add mocked unit tests for validation, DLQ, and rate limiter"; git push.)
